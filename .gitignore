@@ -1,0 +1,16 @@
+# Build output (rebuilt with ./gradlew build)
+build/
+.gradle/
+out/
+release/
+
+# Dev client (./gradlew runClient): test world, options, logs and the renders/ the mod writes
+# while testing. They hold local paths and player data, so they stay out of the repo.
+run/
+
+# Per-user Gradle settings (JDK paths, proxies, tokens)
+local.properties
+
+# IDE files
+.idea/
+*.iml

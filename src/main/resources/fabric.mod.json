@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "isometric-render",
+	"version": "${version}",
+	"name": "Isometric Render",
+	"description": "Render isometric images of selected areas in your world",
+	"authors": ["IsometricRender Team"],
+	"contact": {},
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.isometricrender.IsometricRenderMod"
+		]
+	},
+	"mixins": [
+		{
+			"config": "isometric-render.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"minecraft": "1.7.10",
+		"osl-entrypoints": "*"
+	}
+}
