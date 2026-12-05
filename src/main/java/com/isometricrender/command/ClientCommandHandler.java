@@ -10,11 +10,18 @@ import net.minecraft.util.math.BlockPos;
 
 public class ClientCommandHandler {
 
+    private static final long MAX_BLOCKS = 16_777_216L; // 256 x 256 x 256
+    private static final int MIN_WORLD_Y = 0;
+    private static final int MAX_WORLD_Y = 255;
+
     public static boolean handleCommand(String message) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return false;
+        if (mc.player == null || mc.world == null || message == null) return false;
 
-        String[] parts = message.split("\\s+");
+        String trimmed = message.trim();
+        if (trimmed.isEmpty()) return false;
+
+        String[] parts = trimmed.split("\\s+");
         if (!parts[0].equalsIgnoreCase("/isorender")) return false;
 
         if (parts.length < 2) {
@@ -35,16 +42,31 @@ public class ClientCommandHandler {
         }
 
         try {
-            BlockPos pos1 = new BlockPos(Integer.parseInt(parts[2]), Integer.parseInt(parts[3]), Integer.parseInt(parts[4]));
-            BlockPos pos2 = new BlockPos(Integer.parseInt(parts[5]), Integer.parseInt(parts[6]), Integer.parseInt(parts[7]));
+            int x1 = Integer.parseInt(parts[2]);
+            int y1 = clampY(Integer.parseInt(parts[3]));
+            int z1 = Integer.parseInt(parts[4]);
+            int x2 = Integer.parseInt(parts[5]);
+            int y2 = clampY(Integer.parseInt(parts[6]));
+            int z2 = Integer.parseInt(parts[7]);
+            BlockPos pos1 = new BlockPos(x1, y1, z1);
+            BlockPos pos2 = new BlockPos(x2, y2, z2);
             AreaSelection sel = new AreaSelection(pos1, pos2);
-            send(Formatting.GREEN + "Opening renderer... (" + sel.getSizeX() * sel.getSizeY() * sel.getSizeZ() + " blocks)");
+            long volume = sel.getVolume();
+            if (volume > MAX_BLOCKS) {
+                send(Formatting.RED + "Selection too large (" + volume + " blocks, max " + MAX_BLOCKS + ").");
+                return true;
+            }
+            send(Formatting.GREEN + "Opening renderer... (" + volume + " blocks)");
             IsometricRenderMod.openGuiNextTick(new IsometricRenderScreen(sel));
         } catch (NumberFormatException e) {
             send(Formatting.RED + "Invalid coordinates.");
         }
 
         return true;
+    }
+
+    private static int clampY(int y) {
+        return Math.max(MIN_WORLD_Y, Math.min(MAX_WORLD_Y, y));
     }
 
     private static void send(String msg) {
